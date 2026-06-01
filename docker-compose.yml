@@ -1,0 +1,16 @@
+services:
+  frontend:
+    build:
+      context: .
+    container_name: demo-frontend
+    ports:
+      - "5173:80"
+    networks:
+      demo-network:
+        aliases:
+          - frontend
+          - demo-frontend
+
+networks:
+  demo-network:
+    external: true

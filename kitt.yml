@@ -1,0 +1,93 @@
+setup:
+  ignoreGitEvents: false
+  releaseRefs:
+    - main
+    - master
+    - develop
+
+owner:
+  group: replace-with-team-or-namespace
+  roles:
+    namespaceUsers:
+      - replace-with-team-or-namespace
+
+alerts:
+  slackChannel:
+    - replace-with-slack-channel
+
+notify:
+  slack:
+    channelName: replace-with-slack-channel
+
+profiles:
+  - react-web
+  - docker
+
+build:
+  skip: false
+  artifact: demo-frontend
+  docker:
+    app:
+      dockerFile: Dockerfile
+      image: replace-with-registry/demo-frontend
+      tag: latest
+      ports:
+        - 80
+
+deploy:
+  skip: false
+  environment: replace-with-environment
+  image: replace-with-registry/demo-frontend:latest
+  global:
+    enabled: true
+    regions:
+      primary: eastus
+      secondary:
+        - westus2
+    trafficPolicy:
+      mode: active-active
+      failover: automatic
+    rollout:
+      strategy: rolling
+      maxUnavailable: 1
+      maxSurge: 1
+    cdn:
+      enabled: true
+      provider: azure-front-door
+    tls:
+      enabled: true
+      certificateRef: replace-with-certificate-reference
+  ports:
+    http: 80
+  scaling:
+    minPods: 1
+    maxPods: 2
+  routing:
+    type: external
+    exposure: public
+    protocol: http
+    port: 80
+    pathPrefix: /
+    rewritePath: false
+    hostnames:
+      - app.replace-with-domain.com
+  upstreams:
+    backend:
+      serviceName: demo-backend
+      port: 8080
+      pathPrefix: /api
+  healthChecks:
+    readiness:
+      path: /
+      port: 80
+      initialDelaySeconds: 5
+      periodSeconds: 10
+      timeoutSeconds: 3
+      failureThreshold: 3
+    liveness:
+      path: /
+      port: 80
+      initialDelaySeconds: 15
+      periodSeconds: 20
+      timeoutSeconds: 3
+      failureThreshold: 3
